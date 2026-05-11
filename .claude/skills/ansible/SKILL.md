@@ -1,6 +1,6 @@
 ---
 name: ansible
-description: Use when working in an Ansible project. YAML formatting, FQCN for every module call, name on every task, idempotency, secrets via vault, blocks for grouping, become at task level, anti-patterns. Pair with /code-quality (universal block-level rules).
+description: Use when working in an Ansible project. YAML formatting, FQCN for every module call, name on every task, idempotency, secrets via vault, blocks for grouping, become at task level, anti-patterns. Pair with `code-quality` (universal block-level rules).
 when_to_use: When working with Ansible playbooks, roles, inventories, vars files, or `ansible-galaxy` / `ansible-playbook` commands.
 user-invocable: false
 ---
@@ -412,7 +412,7 @@ Required gates per role/collection, in CI, blocking merge:
 | Idempotency | apply role twice; second run reports `changed=0` | passes | **[MUST]** |
 | Check mode | `ansible-playbook --check` against test inventory | passes | **[SHOULD]** |
 | Molecule | `molecule test` per scenario (create → converge → idempotence → verify → destroy) | all pass | **[SHOULD]** |
-| Plugin unit | `pytest` over `plugins/` | all pass, ≥80% line coverage on changed plugins | **[SHOULD]** |
+| Plugin unit | `pytest` over `plugins/` | all pass; coverage per `test-discipline` (100% line coverage) | **[SHOULD]** |
 | Secret scan | `gitleaks` or equivalent | no findings | **[MUST]** |
 
 Rules:
@@ -499,8 +499,8 @@ reviewer with a documented reason.
       the second run (idempotency gate).
 - [ ] **[SHOULD]** `--check` mode passes against the test inventory.
 - [ ] **[SHOULD]** Molecule scenarios pass for every supported platform.
-- [ ] **[SHOULD]** Plugin `pytest` suite passes; ≥ 80 % line coverage on
-      changed plugins.
+- [ ] **[SHOULD]** Plugin `pytest` suite passes; coverage meets the
+      `test-discipline` target (100% line coverage on production code).
 - [ ] **[MUST]** No secrets in plaintext; vaulted variables use the
       project vault scheme; `no_log: true` on sensitive task output.
 - [ ] **[MUST]** Every task, play, and block has a `name:`.

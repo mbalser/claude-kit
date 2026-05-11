@@ -1,10 +1,27 @@
 ---
 name: context-index
 description: Use when this project has multiple long source documents (architecture notes, glossary, research) you want Claude to reference efficiently across sessions. Configure tools/generate_context.py, install the pre-commit hook that auto-regenerates CONTEXT.md, resolve --check warnings.
+when_to_use: When the project has multiple long source documents to compress into a single CONTEXT.md parsing index, or when `/context-index` is invoked.
 user-invocable: true
 ---
 
 # Generated Context Index
+
+## Prerequisites check (do this first)
+
+Before doing anything else, verify the tooling is present in the current project:
+
+```bash
+test -f tools/generate_context.py && test -f tools/pre-commit && echo OK || echo MISSING
+```
+
+If the check prints `MISSING` (or fails), do **not** proceed. Tell the user:
+
+> The `tools/generate_context.py` script and the `tools/pre-commit` hook are not in this project. Copy them from the claude-kit repo (`tools/generate_context.py`, `tools/pre-commit`) into this project's `tools/` directory, then re-invoke `/context-index`.
+
+Only continue past this section once the tooling is in place.
+
+---
 
 > **This skill describes optional project-level tooling.** It is **not self-contained at user level** — the scripts it references (`tools/generate_context.py`, `tools/pre-commit`) are not bundled with the skill and are not auto-installed by a user-level skill copy. To use this workflow in a project, you must copy the kit's `tools/` directory into that project (or onto your `$PATH`) and configure it per the instructions below. The skill exists at user level only as a reference for how to set the workflow up; it does not provide the tooling itself.
 

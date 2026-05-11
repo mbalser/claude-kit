@@ -1,6 +1,7 @@
 ---
 name: macos-environment
 description: Use when launching long-running processes on macOS (background scripts, multi-hour LLM jobs, batch pipelines). Wraps commands in `caffeinate -i` to prevent idle sleep from severing TCP connections — workers can hang well past their httpx timeout otherwise.
+when_to_use: When launching a long-running process (multi-minute or longer) on macOS, especially HTTP/LLM workers exposed to idle-sleep TCP severance.
 user-invocable: false
 ---
 
@@ -8,7 +9,7 @@ user-invocable: false
 
 ## Long-running processes — wrap in `caffeinate -i`
 
-When the platform is `darwin` (macOS), wrap any background command expected to run for more than ~10 minutes in `caffeinate -i` to prevent the system from sleeping.
+When the platform is `darwin` (macOS), wrap any background command expected to run for more than a few minutes in `caffeinate -i` to prevent the system from sleeping. The relevant threshold is the user's idle-sleep / screensaver timeout, which is often 1–5 minutes — not 10+. When in doubt, wrap it.
 
 **Symptom.** Workers hang past their timeout when running multi-hour jobs. `httpx` requests appear stuck; logs show no error.
 

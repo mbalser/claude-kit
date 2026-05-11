@@ -1,16 +1,15 @@
 # Claude Instructions
 
-This project organizes Claude's working knowledge as **skills** under `.claude/skills/`. Skills load on demand: most auto-trigger from their `description`, `when_to_use`, and `paths` frontmatter (you do not type them); the three workflow skills can also be invoked explicitly by typing `/name`.
+This project organizes Claude's working knowledge as **skills** under `.claude/skills/`. Skills load on demand: most auto-trigger from their `description`, `when_to_use`, and `paths` frontmatter (you do not type them); the three workflow skills can also be invoked explicitly by typing `/name`. Project-level subagents live under `.claude/agents/` (e.g. `code-reviewer`, `test-writer`) and are dispatched via the `Agent` tool — not auto-triggered.
 
 ## Cross-cutting skills (any language)
 
-| Skill | How invoked | When relevant |
+| Skill | Trigger | Notes |
 |---|---|---|
 | `verify-claims` | auto | Before stating LLM behavior or hard guarantees; enforces reality-filter labels. |
-| `architecture-invariants` | auto | When designing or reviewing changes that touch core architecture. **Template — replace the placeholder content with the current project's invariants before applying.** |
-| `/plan-feature` | auto + `/` | When planning a new component or laying out a feature. Skeleton-first, DoD, reviewer dispatch. |
+| `/plan-feature` | auto + `/` | When planning a new component or laying out a feature. DoD checklist, reviewer dispatch, subagent model selection. |
 | `code-quality` | auto | Universal block-level engineering rules — DRY, ≤30-line units, max nesting 2, single responsibility, secrets via env vars. |
-| `oop-design` | auto | Class-based design rules — composition over inheritance, CQRS, dispatch dicts. Pair with class-based language skills. |
+| `oop-design` | auto | Class-based design rules — composition over inheritance, CQRS, dispatch tables. Pair with class-based language skills. |
 | `test-discipline` | auto | Testing philosophy — happy + error pair, boundary values, 100% coverage, three-tier markers. |
 | `/commit-changes` | auto + `/` | Authoring git commit messages. Verbose body, prefix conventions, ≤72-char subject. |
 | `/context-index` | auto + `/` | Configure the auto-regenerated `CONTEXT.md` for projects with multiple long source docs. Describes project-level tooling; not self-contained at user level. |
@@ -18,17 +17,30 @@ This project organizes Claude's working knowledge as **skills** under `.claude/s
 
 ## Language bundles
 
-| Skill | How invoked | Pair with |
+| Skill | Trigger | Notes |
 |---|---|---|
-| `python` | auto on `*.py`, `.python-version` | `/code-quality`, `/oop-design`, `/test-discipline`, `/commit-changes`. Bundles `python-sast.md` (Datadog rules, auto-generated). |
-| `bash` | auto on `*.sh`, `*.bash` | `/code-quality`, `/commit-changes`. Bundles `bash-sast.md`. Stub — non-SAST content pending. |
-| `go` | auto on `*.go` | `/code-quality`, `/test-discipline`, `/commit-changes`. Bundles `go-sast.md`. Stub — non-SAST content pending. |
-| `ansible` | auto on description | `/code-quality`. |
-| `terraform` | auto on `*.tf`, `*.tfvars` | `/code-quality`. |
+| `python` | auto on `*.py`, `.python-version`, `requirements*.txt`, `pytest.ini`, `mypy.ini` | Pair with `code-quality`, `oop-design`, `test-discipline`, `commit-changes`. Bundles `python-sast.md` (Datadog rules, auto-generated). Hosts the project's Architecture Invariants section and the Python forms for `oop-design`. |
+| `bash` | auto on `*.sh`, `*.bash`, `*.zsh` | Pair with `code-quality`, `commit-changes`. Bundles `bash-sast.md`. Stub — non-SAST content pending. |
+| `go` | auto on `*.go`, `go.mod`, `go.sum` | Pair with `code-quality`, `test-discipline`, `commit-changes`. Bundles `go-sast.md`. Stub — non-SAST content pending. |
+| `ansible` | auto on description | Pair with `code-quality`, `test-discipline`. Has its own §4 Architecture Invariants. |
+| `terraform` | auto on `*.tf`, `*.tfvars`, `*.tftpl`, `terragrunt.hcl` | Pair with `code-quality`, `test-discipline`. Has its own §4 Architecture Invariants. |
+
+## Project agents
+
+Agents are dispatched explicitly via the `Agent` tool (not auto-triggered). They live under `.claude/agents/`.
+
+| Agent | Purpose |
+|---|---|
+| `code-reviewer` | Reviews implemented code for spec compliance or quality-skill adherence. Pass the spec (compliance mode) or relevant skills (quality mode) in the prompt; the agent fixes issues found. |
+| `test-writer` | Reads source + coverage report and writes the missing tests to reach the project's coverage target. Dispatched after implementation when any unit lacks happy + error/edge coverage. |
+
+## Other available skills (built into Claude Code)
+
+Claude Code ships built-in skills — `/init`, `/review`, `/security-review`, `/simplify`, `/update-config`, `/loop`, `/schedule`, `/claude-api`, `/keybindings-help`, `/fewer-permission-prompts` — that this kit's skills compose with rather than replace. When a task fits a built-in, prefer it; the kit's skills add project-specific discipline on top.
 
 ## How this is organized
 
-- **Cross-cutting skills** are split per task so a session loads only what's relevant (`/test-discipline` without `/python`, etc.). Each focuses on language-agnostic principles.
-- **Language bundles** stay cohesive — a Python session typically wants style + tooling + testing + idioms together, so they ship as one skill.
+- **Cross-cutting skills** are split per task so a session loads only what's relevant (`test-discipline` without `python`, etc.). Each focuses on language-agnostic principles.
+- **Language bundles** stay cohesive — a Python session typically wants style + tooling + testing + idioms together, so they ship as one skill. Each language bundle hosts its own Architecture Invariants section for project-specific hard rules.
 - **Long auto-generated reference data** (e.g. SAST tables) ships *inside* the skill that uses it (e.g. `.claude/skills/python/python-sast.md`), so install is a single directory copy and each skill is self-contained.
-- **`auto` vs `auto + /`** — `auto` means the skill has `user-invocable: false`; Claude invokes it automatically when its frontmatter matches the context, but users cannot type it. `auto + /` means the skill is also user-invokable: the three workflow skills (`/plan-feature`, `/commit-changes`, `/context-index`).
+- **`auto` vs `auto + /`** — `auto` means the skill has `user-invocable: false`; Claude invokes it automatically when its frontmatter matches the context, but users cannot type it. `auto + /` means the skill is also user-invokable: the three workflow skills (`/plan-feature`, `/commit-changes`, `/context-index`). In cross-references, non-invokable skills appear without a leading slash (e.g. `code-quality`); the three workflow skills appear with a slash (e.g. `/plan-feature`).

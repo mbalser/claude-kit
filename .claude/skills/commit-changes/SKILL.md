@@ -7,6 +7,10 @@ user-invocable: true
 
 # Commit Changes
 
+## Only invoke when explicitly asked
+
+This skill describes how to write a commit message. It does not grant license to commit on its own. Only invoke when the user has explicitly asked to commit, stage, or finalize a unit of work — never proactively.
+
 ## Verbose commit messages are mandatory
 
 The commit body must describe *what* was implemented, not just a one-line summary. Include:
@@ -20,7 +24,7 @@ Write the body as if someone reading `git log` months later needs to understand 
 
 ## Subject line
 
-- Use a prefix: `feat:`, `fix:`, `refactor:`, `perf:`, `test:`, `docs:`.
+- Use a prefix: `feat:`, `fix:`, `refactor:`, `perf:`, `test:`, `docs:`, `style:`, `chore:`, `revert:`.
 - Subject line ≤ 72 characters; details go in the body.
 - Imperative mood — "Add support for X", not "Added support for X".
 
@@ -32,6 +36,9 @@ Write the body as if someone reading `git log` months later needs to understand 
 - `perf:` — performance improvement.
 - `test:` — test changes only (no production code change).
 - `docs:` — documentation changes only.
+- `style:` — formatting-only changes (no behavior change, no semantic change).
+- `chore:` — anything outside the above (dependency bumps, CI/build/config edits, tool configuration).
+- `revert:` — reverting a previous commit.
 
 If the change includes both production code and tests for that code, use the production-code prefix (`feat:` / `fix:` / `refactor:` / `perf:`); the tests are part of the change, not a separate commit.
 
@@ -52,10 +59,7 @@ Tests:
 - <key scenarios covered>
 
 Definition of Done:
-- <test command> passed
-- <type checker> clean
-- <linter> clean
-- coverage <percentage>
+- <each gate from the project's DoD with pass/clean/coverage status — e.g. tests pass, type checker clean, linter clean, formatter clean, coverage N%; omit gates the project doesn't have>
 ```
 
 ## When the commit fails a pre-commit hook

@@ -1,22 +1,23 @@
 ---
 name: oop-design
-description: Use when designing or reviewing classes in object-oriented languages (Python, Java, C#, Kotlin, TypeScript class-based, Ruby, etc.). Class-level rules — composition over inheritance, one class one responsibility, CQRS at method level, dispatch dicts over if/elif chains, structural typing for external services. Universal block-level rules live in /code-quality.
+description: Use when designing or reviewing classes in object-oriented languages (Python, Java, C#, Kotlin, TypeScript class-based, Ruby, etc.). Class-level rules — composition over inheritance, one class one responsibility, CQRS at method level, dispatch dicts over if/elif chains, structural typing for external services. Universal block-level rules live in `code-quality`.
+when_to_use: When designing or reviewing classes in object-oriented languages — class structure, method decomposition, dependency injection.
 user-invocable: false
 ---
 
 # OOP Design
 
-These rules apply to class-based object-oriented languages. Examples below use Python syntax; the principles map directly to Java, C#, Kotlin, TypeScript-class, and Ruby.
+These rules apply to class-based object-oriented languages — Python, Java, C#, Kotlin, TypeScript-class, Ruby, etc. The rules are language-agnostic; concrete syntax examples per language live in the language skill (e.g. `python` for Python forms).
 
-For language-neutral block-level rules (DRY, ≤30-line units, max nesting 2), see `/code-quality`.
+For language-neutral block-level rules (DRY, ≤30-line units, max nesting 2), see `code-quality`.
 
 ## Composition over inheritance
 
-Prefer injecting collaborators over subclassing. Use structural typing (Python `Protocol`, TypeScript structural types) instead of abstract base classes where possible.
+Prefer injecting collaborators over subclassing. Where the language supports structural typing, use it instead of abstract base classes; otherwise use the language's smallest-surface interface mechanism (interface, trait, etc.).
 
 ## External services behind an interface
 
-Every connection to an external service (databases, embedding models, LLM providers, message queues, file stores) must be accessed through an interface (Python `Protocol`, Java interface, C# interface), never directly. Concrete implementations are injected via constructor parameters. This allows swapping the backing service (e.g. SQLite → PostgreSQL, hash encoder → sentence-transformer) without modifying consumers.
+Every connection to an external service (databases, embedding models, LLM providers, message queues, file stores) must be accessed through the language's interface mechanism (Protocol, interface, trait, etc.), never directly. Concrete implementations are injected via constructor parameters. This allows swapping the backing service (e.g. SQLite → PostgreSQL, hash encoder → sentence-transformer) without modifying consumers.
 
 ## Compose by passing dependencies as constructor arguments
 
@@ -47,36 +48,17 @@ If a class has more than 3–4 read-only properties just to expose internal stat
 Separate methods that read state from methods that write state; a method must do one or the other, never both:
 
 - **Query** — reads and returns data, has no observable side effects, never mutates stored state.
-- **Command** — mutates stored state, always returns `None` (or `void`).
-
-```python
-# correct — query: pure read, returns value
-def error_rate(self, window: int = 100) -> float: ...
-
-# correct — command: mutates, returns None
-def append(self, event: Event) -> None: ...
-
-# wrong — mixed: mutates and returns a value
-def append_and_get_id(self, event: Event) -> int: ...
-```
+- **Command** — mutates stored state, returns nothing.
 
 The accepted exceptions are:
 
-1. Factory/builder methods (`@classmethod`, `@staticmethod`) that construct and return a new object without touching existing stored state.
-2. Tick-level orchestration methods whose return value is a summary of the work performed for the single caller that follows — splitting would force lock-step command+query pairs with no practical benefit. Such methods must begin their docstring with `"""Command + summary.` so the exception is visible at every call site.
+1. Factory/builder methods that construct and return a new object without touching existing stored state.
+2. Tick-level orchestration methods whose return value is a summary of the work performed for the single caller that follows — splitting would force lock-step command+query pairs with no practical benefit. Such methods must be tagged at the top of their documentation comment with the literal text `Command + summary.` — in Python that's the first docstring line; in Java/C# the first JavaDoc/XML-doc line; in Kotlin/TypeScript/Ruby the first line of the leading comment block — so the exception is visible at every call site.
 
-## Avoid large if/elif chains — use a dispatch dict
+For concrete Python examples, see the `python` skill's "OOP idioms" section.
 
-Replace long `if/elif` chains keyed on a value with a dictionary mapping keys to handler callables (`dict[Key, Callable[..., T]]`). Adding a case becomes adding a row, not editing a chain.
+## Avoid large if/elif chains — use a dispatch table
 
-```python
-# wrong
-if kind == "a": handle_a(x)
-elif kind == "b": handle_b(x)
-elif kind == "c": handle_c(x)
-# ...
+Replace long `if/elif` chains keyed on a value with a table mapping keys to handler callables. Adding a case becomes adding a row, not editing a chain. Always handle the unknown-key case explicitly (raise or return a default); do not let a missing key crash silently or with an unhelpful built-in error.
 
-# correct
-HANDLERS: dict[str, Callable[[X], T]] = {"a": handle_a, "b": handle_b, "c": handle_c}
-HANDLERS[kind](x)
-```
+For concrete Python examples, see the `python` skill's "OOP idioms" section.

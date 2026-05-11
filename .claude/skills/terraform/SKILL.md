@@ -1,8 +1,9 @@
 ---
 name: terraform
-description: Use when working in a Terraform project. terraform fmt + validate, snake_case identifiers, module structure, state handling, naming conventions, security, anti-patterns. Pair with /code-quality (universal block-level rules).
+description: Use when working in a Terraform project. terraform fmt + validate, snake_case identifiers, module structure, state handling, naming conventions, security, anti-patterns. Pair with `code-quality` (universal block-level rules).
+when_to_use: When editing Terraform configuration (`*.tf`, `*.tfvars`) or reviewing infrastructure-as-code changes.
 user-invocable: false
-paths: "*.tf *.tfvars"
+paths: ["*.tf", "*.tfvars", "*.tftpl", "terragrunt.hcl"]
 ---
 
 # Terraform Best Practices Reference

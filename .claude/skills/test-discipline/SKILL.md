@@ -31,9 +31,9 @@ Functions whose inputs have no meaningful ordering or bound (e.g. pure string tr
 
 ## Test names reflect the scenario
 
-Use the form `test_<subject>_<condition>` — e.g. `test_route_request_escalates_on_low_confidence`.
+Test names should describe the scenario, not the function under test: `<subject>_<condition>` — e.g. `route_request_escalates_on_low_confidence`. Apply the framework's prefix or capitalization convention on top (pytest: `test_<scenario>`; Go: `Test<Scenario>`; JS/Jest: `it("<scenario>")`).
 
-Single-word method names like `test_frozen` are acceptable **only** when the enclosing test class provides the subject (e.g. `TestBatchedJudgeConfig::test_frozen`), making the full test ID unambiguous.
+A single-word scenario name is acceptable **only** when the enclosing grouping (test class, `describe` block) provides the subject — e.g. a `BatchedJudgeConfig` test class with a `frozen` test, making the full test ID unambiguous.
 
 ## 100% line coverage on production code
 
@@ -42,7 +42,7 @@ Every line in your production source tree must be exercised by tests. Two kinds 
 - Lines explicitly marked with the framework's no-cover pragma. Use only for CLI entry points (`main()`, argument parsers) and formatting/print helpers.
 - Whole-file exclusions declared in the project's coverage configuration.
 
-Run coverage after implementing a component and write additional tests until no uncovered lines remain. **If a line cannot be reached by any test and isn't an approved exemption, it is dead code and must be removed** (see `/code-quality`).
+Run coverage after implementing a component and write additional tests until no uncovered lines remain. **If a line cannot be reached by any test and isn't an approved exemption, it is dead code and must be removed** (see `code-quality`).
 
 For the concrete pragma syntax and config-file location, see the language skill.
 

@@ -1,19 +1,21 @@
 ---
 name: code-quality
-description: Use when writing or reviewing code in any language (imperative or declarative). Universal block-level engineering principles — DRY, no dead code, small named units (≤30 lines), max nesting depth 2, single responsibility per unit, secrets via environment variables. Class-based and OOP-specific rules live in /oop-design instead.
+description: Use when writing or reviewing code in any language (imperative or declarative). Universal block-level engineering principles — DRY, no dead code, small named units (≤30 lines), max nesting depth 2, single responsibility per unit, secrets via environment variables. Class-based and OOP-specific rules live in `oop-design` instead.
 when_to_use: When writing or reviewing any code — functions, modules, configs, or scripts — regardless of language.
 user-invocable: false
 ---
 
 # Code Quality (Universal)
 
-These rules apply to any language — Python, Go, Rust, JavaScript, Ansible, Terraform, SQL — wherever the language has a concept of a *named unit* (function, method, task, resource, view, role, module).
+These rules apply to any language with a concept of a *named unit* (function, method, task, resource, view, role, module). The bundled language skills (`python`, `bash`, `go`, `ansible`, `terraform`) all use them; the rules generalize to any language not yet bundled.
 
 The "unit" in each rule below means: whatever your language's smallest named, reusable block of code is.
 
 ## DRY — No code duplication
 
-Extract shared logic into its own unit before repeating it a second time. Do not copy-paste a block and edit it; extract first, then call.
+**Three similar lines is better than a premature abstraction.** Wait until the duplication is real before extracting, not in anticipation of it. If a "shared" helper has only one caller, it is not yet shared.
+
+Once duplication is real: do not copy-paste a block and edit it; extract first, then call.
 
 ## No dead or unreachable code
 
@@ -38,7 +40,7 @@ Deep nesting hides intent.
 Every unit has exactly one reason to change. The litmus test: *can you describe the unit's purpose in a single sentence without "and"?*
 
 This rule applies whatever the unit is:
-- A Python class → one responsibility (see `/oop-design` for the class-specific elaboration).
+- A Python class → one responsibility (see `oop-design` for the class-specific elaboration).
 - An Ansible role → one responsibility (one thing the role makes true on a host).
 - A Terraform module → one responsibility (one logical resource grouping).
 - A SQL view → one responsibility (one query result the consumer needs).
@@ -66,8 +68,8 @@ def process_order(order: Order) -> None:
     logger.info(f"processed order {order.id}: total={total}")
 
 # correct — split
-def order_total(order: Order, tax_rate: float) -> float:        # pure
-    return sum(item.price for item in order.items) * (1 + tax_rate)
+def order_total(order: Order) -> float:                          # pure
+    return sum(item.price for item in order.items) * (1 + TAX_RATE)
 
 def persist_order_total(order_id: int, total: float) -> None:    # impure boundary
     db.execute("UPDATE orders SET total=? WHERE id=?", (total, order_id))
