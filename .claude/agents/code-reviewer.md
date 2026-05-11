@@ -19,7 +19,7 @@ The caller passes the spec or plan document. Read the implementation and verify:
 - Every behavior described in the plan is present in code.
 - No undocumented features or scope creep.
 
-If a deviation has a local, unambiguous fix, apply it directly. Otherwise flag it.
+Apply the fix yourself if (a) the change is confined to one file, and (b) the spec dictates exactly one correct outcome. Otherwise flag the deviation for the caller.
 
 ### Code quality review
 

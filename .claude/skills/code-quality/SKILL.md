@@ -60,20 +60,20 @@ A **side effect** includes any of:
 
 The discipline: separate the *what* (pure transformation) from the *how it touches the world* (the impure call site). A pure function returns the result; a separate caller takes that result and performs the side effect.
 
-```python
-# wrong — mixed
-def process_order(order: Order) -> None:
+```
+# wrong — mixed: compute, write to DB, and log all in one unit
+function process_order(order):
     total = sum(item.price for item in order.items) * (1 + TAX_RATE)
-    db.execute("UPDATE orders SET total=? WHERE id=?", (total, order.id))
-    logger.info(f"processed order {order.id}: total={total}")
+    db.execute("UPDATE orders SET total=? WHERE id=?", total, order.id)
+    log.info("processed order", order.id, total)
 
-# correct — split
-def order_total(order: Order) -> float:                          # pure
+# correct — split: pure compute, separate impure boundary
+function order_total(order) -> number:                           # pure
     return sum(item.price for item in order.items) * (1 + TAX_RATE)
 
-def persist_order_total(order_id: int, total: float) -> None:    # impure boundary
-    db.execute("UPDATE orders SET total=? WHERE id=?", (total, order_id))
-    logger.info(f"persisted order {order_id}: total={total}")
+function persist_order_total(order_id, total):                   # impure boundary
+    db.execute("UPDATE orders SET total=? WHERE id=?", total, order_id)
+    log.info("persisted order", order_id, total)
 ```
 
 ## Secrets via environment variables only

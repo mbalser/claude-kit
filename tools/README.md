@@ -1,12 +1,13 @@
 # Tools
 
-Three scripts that maintain the documents in this kit.
+Four scripts that maintain the documents in this kit.
 
 | Script | Purpose |
 |---|---|
 | `extract_sast_rules.py` | Scrape Datadog SAST rules into the relevant skill folder (`python-sast.md`, `bash-sast.md`, `go-sast.md`). Default `--language` is `python`; use `--language all` to write all three files in one scrape. |
 | `generate_context.py` | Compress N source markdown files into a single `CONTEXT.md` parsing index for Claude. |
-| `pre-commit` | Git hook that auto-regenerates `CONTEXT.md` whenever a tracked source file is staged. |
+| `validate_skills.py` | Enforce the kit's structural invariants — required frontmatter, valid `paths:` lists, slash-vs-no-slash cross-references, every skill/agent listed in CLAUDE.md. Exits 0 (clean) or 2 (errors). Pure stdlib — no dependencies. |
+| `pre-commit` | Git hook: runs `validate_skills.py` on every commit, then auto-regenerates `CONTEXT.md` whenever a tracked source file is staged. |
 
 ## Setup order
 

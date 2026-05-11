@@ -33,7 +33,7 @@ If a method serves a different domain than the class's declared responsibility, 
 
 ## Shared data ≠ shared class
 
-Two method groups that access the same `dict` (or any data structure) but never call each other belong in separate classes that receive the dict as a constructor dependency. Co-location by data is not cohesion.
+Two method groups that access the same data structure but never call each other belong in separate classes that receive the data structure as a constructor dependency. Co-location by data is not cohesion.
 
 ## Prefer many small classes over few large ones
 
@@ -53,7 +53,7 @@ Separate methods that read state from methods that write state; a method must do
 The accepted exceptions are:
 
 1. Factory/builder methods that construct and return a new object without touching existing stored state.
-2. Tick-level orchestration methods whose return value is a summary of the work performed for the single caller that follows — splitting would force lock-step command+query pairs with no practical benefit. Such methods must be tagged at the top of their documentation comment with the literal text `Command + summary.` — in Python that's the first docstring line; in Java/C# the first JavaDoc/XML-doc line; in Kotlin/TypeScript/Ruby the first line of the leading comment block — so the exception is visible at every call site.
+2. Orchestration methods invoked once per loop iteration or scheduler tick (sometimes called *tick-level*), whose return value is a summary of the work performed for the single caller that follows — splitting would force lock-step command+query pairs with no practical benefit. Such methods must be tagged at the top of their documentation comment with the literal text `Command + summary.` — in Python that's the first docstring line; in Java/C# the first JavaDoc/XML-doc line; in Kotlin/TypeScript/Ruby the first line of the leading comment block — so the exception is visible at every call site.
 
 For concrete Python examples, see the `python` skill's "OOP idioms" section.
 

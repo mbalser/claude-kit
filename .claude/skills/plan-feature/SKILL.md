@@ -15,7 +15,9 @@ For subagent-dispatched work, use the latest Opus with the 1M context window. Se
 
 ## Definition of Done for each component (language-agnostic)
 
-- Component fully implemented (no not-implemented sentinels remaining).
+A **component** is a self-contained unit of work — typically a module, subpackage, or feature implementation that can be reviewed and tested independently.
+
+- Component fully implemented (no scaffolding sentinels remaining).
 - All `test-discipline` requirements met for the component (happy + error pair, boundary-value coverage, 100% line coverage, all tiers passing).
 - Type checker passes with zero errors.
 - Linter passes with zero errors.

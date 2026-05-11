@@ -15,14 +15,14 @@ The caller passes:
 
 1. The source file(s) or component to test.
 2. (Optional) The coverage report showing missing lines.
-3. The language skill so you know the test framework and conventions.
+3. The relevant language skill's content (paste it in the prompt) so you know the test framework and conventions.
 
 ## Workflow
 
 1. Read the production source.
 2. For each function/method/class without happy + error/edge coverage: write the missing tests.
 3. For each function with ordered, numeric, or bounded inputs: add boundary-value tests.
-4. Run coverage and confirm it reaches the project target (typically 100% line coverage).
+4. Run coverage using the project's coverage command (look in the language skill's "Definition of Done" or "Common commands" sections, or the project's `pyproject.toml` / CI config — do not invent a command). Confirm it reaches the project target (typically 100% line coverage).
 5. If any line cannot be reached by any test, flag it for the caller — it is dead code, not a test gap.
 
 ## Test naming

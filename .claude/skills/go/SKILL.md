@@ -18,6 +18,22 @@ This skill is the Go-specific bundle. It assumes you have already loaded:
 
 ---
 
+## Architecture Invariants
+
+These rules must never be violated. Each is a hard constraint of the system; if a change would break one, the change is wrong, not the rule.
+
+### Project invariants
+
+> **TEMPLATE.** This section is empty by default. Replace this block with 5–10 bullets describing your project's actual hard rules for Go services.
+
+*(no invariants defined for this project yet)*
+
+### Cap
+
+Cap the list at 10. If you have more, move the overflow to a separate project rulebook, or — if the rule is universal — propose adding to `code-quality`.
+
+---
+
 ## SAST rules (Datadog Go)
 
 Follow the Go SAST rules in `go-sast.md` when writing code. These are Datadog static analysis rules covering best practices, code style, and security.

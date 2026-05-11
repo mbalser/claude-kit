@@ -43,4 +43,47 @@ Claude Code ships built-in skills — `/init`, `/review`, `/security-review`, `/
 - **Cross-cutting skills** are split per task so a session loads only what's relevant (`test-discipline` without `python`, etc.). Each focuses on language-agnostic principles.
 - **Language bundles** stay cohesive — a Python session typically wants style + tooling + testing + idioms together, so they ship as one skill. Each language bundle hosts its own Architecture Invariants section for project-specific hard rules.
 - **Long auto-generated reference data** (e.g. SAST tables) ships *inside* the skill that uses it (e.g. `.claude/skills/python/python-sast.md`), so install is a single directory copy and each skill is self-contained.
+- **Kit maintenance scripts** live in `tools/` — `extract_sast_rules.py` regenerates SAST tables; `generate_context.py` is used by `/context-index`; `pre-commit` is the recommended git hook; `validate_skills.py` enforces the kit's structural invariants (frontmatter, cross-references, CLAUDE.md listings).
 - **`auto` vs `auto + /`** — `auto` means the skill has `user-invocable: false`; Claude invokes it automatically when its frontmatter matches the context, but users cannot type it. `auto + /` means the skill is also user-invokable: the three workflow skills (`/plan-feature`, `/commit-changes`, `/context-index`). In cross-references, non-invokable skills appear without a leading slash (e.g. `code-quality`); the three workflow skills appear with a slash (e.g. `/plan-feature`).
+
+## Adding a new skill or agent
+
+### Skill (`.claude/skills/<name>/SKILL.md`)
+
+Required frontmatter:
+
+- `name` — kebab-case, matches the directory name.
+- `description` — short summary used for auto-trigger and the listing.
+- `when_to_use` — one-line trigger phrase ("When the user asks to...").
+- `user-invocable` — `false` by default; set `true` only for workflow skills the user types as `/name`.
+
+Optional:
+
+- `paths` — YAML list of file globs (e.g. `["*.py", "pyproject.toml"]`). When set, the skill auto-loads when matching files are touched.
+
+Conventions:
+
+- In cross-references, prefix with `/` **only** for invokable skills (`/plan-feature`, `/commit-changes`, `/context-index`). All other skill references use backticks without a slash (`code-quality`, `test-discipline`).
+- Add a row to the relevant table above.
+
+### Agent (`.claude/agents/<name>.md`)
+
+Required frontmatter:
+
+- `name` — kebab-case, matches the filename stem.
+- `description` — when the main session should delegate to this agent.
+
+Optional:
+
+- `tools` — comma-separated tool list (typically `Read, Edit, Write, Grep, Glob, Bash`).
+- `model` — pin to `opus[1m]` for reviewer-grade work; omit to inherit the session model.
+
+Add a row to the Project agents table above. Agents are dispatched explicitly via the `Agent` tool, never auto-loaded.
+
+### Validate before committing
+
+Run `python tools/validate_skills.py` (or rely on the `tools/pre-commit` hook that wraps it) to confirm:
+
+- frontmatter is complete,
+- cross-references use the slash convention,
+- every skill and agent appears in this CLAUDE.md.

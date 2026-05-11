@@ -11,7 +11,7 @@ paths: ["*.py", ".python-version", "requirements*.txt", "pytest.ini", "mypy.ini"
 This skill is the Python-specific bundle. It assumes you have already loaded:
 
 - `code-quality` — universal block-level rules (DRY, ≤30-line units, max nesting 2, single responsibility, secrets via env vars).
-- `oop-design` — class-level rules (composition over inheritance, CQRS, dispatch dicts, structural typing).
+- `oop-design` — class-level rules (composition over inheritance, CQRS, dispatch tables, structural typing).
 - `test-discipline` — testing philosophy (happy + error pair, boundary values, 100% coverage, three-tier markers).
 - `/commit-changes` — commit message format.
 
@@ -50,7 +50,7 @@ The block below shows the intended *form* of an invariant list. The bullets are 
 
 ### Cap
 
-Cap the list at 10. If you have more, they are rules, not invariants — move the overflow to `code-quality`, `oop-design`, or another skill.
+Cap the list at 10. If you have more, they are rules, not invariants — move the overflow to a separate project rulebook (this kit doesn't host one by default), or — if the rule is universal — propose adding it to `code-quality` or `oop-design`.
 
 ---
 
@@ -76,7 +76,7 @@ Cap the list at 10. If you have more, they are rules, not invariants — move th
 
 - **Mandatory** on all functions, methods, and class attributes — parameters, return types, and instance variables — no exceptions; `-> None` must be written explicitly.
 - **Use lowercase generics** — `dict`, `list`, `tuple`, `set`, `type` (not `Dict`, `List`, `Tuple`, `Set`, `Type` from `typing`).
-- Use `Protocol` for structural typing of external services (see `oop-design`).
+- Use `Protocol` for structural typing of external services (see the "OOP idioms" section below for concrete syntax).
 
 ## Idioms
 
@@ -227,7 +227,7 @@ For Python projects, the language-agnostic Definition of Done from `/plan-featur
 - `uv run ruff check .` passes (zero errors).
 - `uv run ruff format --check .` passes (zero reformats).
 - 100% line coverage on production code: `uv run pytest -m '' --cov=<your_package> --cov-report=term-missing --cov-fail-under=100` (the `--cov-fail-under=100` is what actually gates exit code on coverage; `term-missing` only prints the report).
-- No `NotImplementedError` remaining in the implemented component.
+- No scaffolding sentinels remaining (e.g. `raise NotImplementedError`, `TODO` stubs, dummy returns).
 
 ---
 

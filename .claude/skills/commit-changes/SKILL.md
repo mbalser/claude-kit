@@ -1,6 +1,6 @@
 ---
 name: commit-changes
-description: Use when authoring git commit messages. Verbose body required (what was implemented, design decisions, test coverage, Definition of Done result); subject ≤72 characters with a feat/fix/refactor/perf/test/docs prefix; body written for the future reader of `git log`.
+description: Use when authoring git commit messages. Verbose body required (what was implemented, design decisions, test coverage, Definition of Done result); subject ≤72 characters with a feat/fix/refactor/perf/test/docs/style/chore/revert prefix; body written for the future reader of `git log`.
 when_to_use: When the user asks to commit, stage files, author a git message, or finalize a unit of work.
 user-invocable: true
 ---
@@ -18,7 +18,7 @@ The commit body must describe *what* was implemented, not just a one-line summar
 - **New files/modules created and their purpose.**
 - **Key design decisions** (e.g. protocols used, fallback behavior, integration points).
 - **What tests cover** (number of tests, coverage result, key scenarios).
-- **Definition of Done checklist results** (tests pass, type checker clean, linter clean, coverage %).
+- **Definition of Done checklist results** (each gate from the project's DoD with pass/clean/coverage status; see the language skill for concrete gates and commands).
 
 Write the body as if someone reading `git log` months later needs to understand the change without opening the diff.
 
@@ -40,7 +40,7 @@ Write the body as if someone reading `git log` months later needs to understand 
 - `chore:` — anything outside the above (dependency bumps, CI/build/config edits, tool configuration).
 - `revert:` — reverting a previous commit.
 
-If the change includes both production code and tests for that code, use the production-code prefix (`feat:` / `fix:` / `refactor:` / `perf:`); the tests are part of the change, not a separate commit.
+If the change includes both production code and tests for that code, use the production-code prefix (`feat:` / `fix:` / `refactor:` / `perf:`); the tests are part of the change, not a separate commit. `style:`, `chore:`, `docs:`, `test:`, and `revert:` are *not* production-code prefixes.
 
 ## Body structure
 
@@ -65,3 +65,7 @@ Definition of Done:
 ## When the commit fails a pre-commit hook
 
 If a pre-commit hook fails, the commit did *not* happen. Do not `--amend` (that would modify the previous commit, which may destroy work). Instead: fix the issue, re-stage, and create a **new** commit.
+
+## `Co-Authored-By` trailer policy is per-project
+
+This skill does not enforce a `Co-Authored-By` policy — append-or-not is a per-project decision. To suppress the global Claude Code default trailer in your project, add a `PostToolUse` hook on `git commit` (see `update-config`) or document the no-trailer policy in the project's CLAUDE.md.
