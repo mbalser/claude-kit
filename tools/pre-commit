@@ -1,81 +1,30 @@
 #!/bin/bash
-# .git/hooks/pre-commit — Skill-Kit Validator + Context Auto-Generator
+# tools/pre-commit — Kit composite pre-commit hook
 #
 # Install:
 #   cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 #
 # Behavior:
-#   1. Validate the .claude/ skill kit structure (always). On any error → block.
-#   2. Detect whether any source documents are part of the commit.
-#   3. If yes: validate (--check). On warnings → notice, do not abort.
-#   4. Regenerate CONTEXT.md and auto-stage it.
-#   5. On errors (missing files, etc.) → block the commit.
+#   1. Run the skill-kit structural validator (tools/validate_skills.py).
+#      On any error → block the commit.
+#   2. If the context-index skill is installed, delegate to its bundled
+#      pre-commit hook to regenerate CONTEXT.md when tracked source documents
+#      are staged.
+#
+# Skill-specific hooks live inside each skill's `scripts/` directory; this
+# composite chains them so users get one install command for the whole kit.
 
 set -e
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
 
-# Always validate the .claude/ skill kit structure
+# 1. Skill-kit structural validation (always)
 if [ -f "$REPO_ROOT/tools/validate_skills.py" ]; then
     python3 "$REPO_ROOT/tools/validate_skills.py"
 fi
 
-# CONFIGURE-HERE:
-# List your source markdown file paths separated by spaces, relative to the
-# repo root. Keep this list in sync with SOURCE_FILES inside generate_context.py.
-# Example:
-#   SOURCE_FILES="docs/design/ARCHITECTURE.md docs/guide/GLOSSARY.md"
-SOURCE_FILES=""
-
-GENERATOR="tools/generate_context.py"
-
-# Check whether any configured source file is part of the commit
-STAGED_FILES=$(git diff --cached --name-only)
-SOURCES_CHANGED=false
-
-for f in $SOURCE_FILES; do
-    if echo "$STAGED_FILES" | grep -q "^${f}$"; then
-        SOURCES_CHANGED=true
-        break
-    fi
-done
-
-# Also regenerate when the generator itself was modified
-if echo "$STAGED_FILES" | grep -q "^${GENERATOR}$"; then
-    SOURCES_CHANGED=true
+# 2. Context-index hook (only when the skill is installed in this repo)
+CONTEXT_HOOK="$REPO_ROOT/.claude/skills/context-index/scripts/pre-commit"
+if [ -f "$CONTEXT_HOOK" ]; then
+    bash "$CONTEXT_HOOK"
 fi
-
-if [ "$SOURCES_CHANGED" = false ]; then
-    exit 0  # No tracked source files changed; nothing to do
-fi
-
-echo "╭─ Context Generator ───────────────────────────────╮"
-echo "│  Source documents changed → updating CONTEXT.md   │"
-echo "╰───────────────────────────────────────────────────╯"
-
-# Step 1: validation
-echo ""
-python3 "$REPO_ROOT/$GENERATOR" --check --source-dir "$REPO_ROOT/docs"
-CHECK_EXIT=$?
-
-if [ $CHECK_EXIT -eq 2 ]; then
-    echo ""
-    echo "✗ Commit aborted: errors in source-file structure (see above)."
-    echo "  Restore missing source files or update SOURCE_FILES."
-    exit 1
-fi
-
-if [ $CHECK_EXIT -eq 1 ]; then
-    echo ""
-    echo "⚠ Generator warnings detected (see above)."
-    echo "  CONTEXT.md will still be regenerated, but the generator should be"
-    echo "  updated. Suggested next step:"
-    echo "    claude 'Update generate_context.py based on the --check warnings'"
-    echo ""
-fi
-
-# Step 2: regenerate + auto-stage
-python3 "$REPO_ROOT/$GENERATOR" --source-dir "$REPO_ROOT/docs" --auto-stage
-
-echo ""
-echo "✓ CONTEXT.md updated and added to the commit."

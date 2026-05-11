@@ -11,7 +11,9 @@ Checks:
   5. Every backticked `/X` reference (in any SKILL.md, agent file, or
      CLAUDE.md) to a kit skill whose `user-invocable` is `false` is flagged
      — those references should drop the slash.
-  6. Every skill in `.claude/skills/` is listed in `.claude/CLAUDE.md`.
+  6. Every skill in `.claude/skills/` is listed in `.claude/CLAUDE.md` with
+     the correct slash form: `/name` for user-invocable skills, bare `name`
+     for non-invokable skills.
   7. Every agent in `.claude/agents/` is listed in `.claude/CLAUDE.md`.
 
 Exit code:
@@ -160,12 +162,33 @@ def check_slash_references(non_invokable: set[str]) -> list[str]:
 def check_claude_md_listings(
     skill_paths: list[Path], agent_paths: list[Path]
 ) -> list[str]:
+    r"""Verify every skill / agent is listed in CLAUDE.md with the right form.
+
+    Invokable skills must appear as ``\`/name\``` (slash-prefixed) in CLAUDE.md;
+    non-invokable skills must appear as ``\`name\``` (bare). This catches drift
+    when a skill's ``user-invocable`` flips without a matching CLAUDE.md edit.
+    """
     errors: list[str] = []
     text = CLAUDE_MD.read_text(encoding="utf-8")
     for path in skill_paths:
         name = path.parent.name
-        if f"`{name}`" not in text and f"`/{name}`" not in text:
-            errors.append(f"CLAUDE.md: skill '{name}' is not listed")
+        fm = parse_frontmatter(path)
+        if fm is None:
+            continue  # frontmatter errors already reported by check_skills
+        invocable = fm.get("user-invocable") is True
+        bare = f"`{name}`"
+        slashed = f"`/{name}`"
+        if invocable:
+            if slashed not in text:
+                errors.append(
+                    f"CLAUDE.md: invokable skill '{name}' should be listed as "
+                    f"`/{name}` (with leading slash) but no such reference found"
+                )
+        else:
+            if bare not in text:
+                errors.append(f"CLAUDE.md: skill '{name}' is not listed")
+            # `/name` references for non-invokable skills are caught by
+            # check_slash_references; no duplicate check needed here.
     for path in agent_paths:
         name = path.stem
         if f"`{name}`" not in text:

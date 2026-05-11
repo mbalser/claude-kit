@@ -22,7 +22,7 @@ This project organizes Claude's working knowledge as **skills** under `.claude/s
 | `python` | auto on `*.py`, `.python-version`, `requirements*.txt`, `pytest.ini`, `mypy.ini` | Pair with `code-quality`, `oop-design`, `test-discipline`, `commit-changes`. Bundles `python-sast.md` (Datadog rules, auto-generated). Hosts the project's Architecture Invariants section and the Python forms for `oop-design`. |
 | `bash` | auto on `*.sh`, `*.bash`, `*.zsh` | Pair with `code-quality`, `commit-changes`. Bundles `bash-sast.md`. Stub — non-SAST content pending. |
 | `go` | auto on `*.go`, `go.mod`, `go.sum` | Pair with `code-quality`, `test-discipline`, `commit-changes`. Bundles `go-sast.md`. Stub — non-SAST content pending. |
-| `ansible` | auto on description | Pair with `code-quality`, `test-discipline`. Has its own §4 Architecture Invariants. |
+| `ansible` | auto (description only) | Pair with `code-quality`, `test-discipline`. Has its own §4 Architecture Invariants. No `paths` trigger because `*.yml` would match unrelated YAML files (CI configs, docker-compose, OpenAPI specs, etc.) — the description match is more precise. |
 | `terraform` | auto on `*.tf`, `*.tfvars`, `*.tftpl`, `terragrunt.hcl` | Pair with `code-quality`, `test-discipline`. Has its own §4 Architecture Invariants. |
 
 ## Project agents
@@ -43,7 +43,8 @@ Claude Code ships built-in skills — `/init`, `/review`, `/security-review`, `/
 - **Cross-cutting skills** are split per task so a session loads only what's relevant (`test-discipline` without `python`, etc.). Each focuses on language-agnostic principles.
 - **Language bundles** stay cohesive — a Python session typically wants style + tooling + testing + idioms together, so they ship as one skill. Each language bundle hosts its own Architecture Invariants section for project-specific hard rules.
 - **Long auto-generated reference data** (e.g. SAST tables) ships *inside* the skill that uses it (e.g. `.claude/skills/python/python-sast.md`), so install is a single directory copy and each skill is self-contained.
-- **Kit maintenance scripts** live in `tools/` — `extract_sast_rules.py` regenerates SAST tables; `generate_context.py` is used by `/context-index`; `pre-commit` is the recommended git hook; `validate_skills.py` enforces the kit's structural invariants (frontmatter, cross-references, CLAUDE.md listings).
+- **Kit maintenance scripts** live in `tools/` — `extract_sast_rules.py` regenerates SAST tables; `validate_skills.py` enforces the kit's structural invariants (frontmatter, cross-references, CLAUDE.md listings); `pre-commit` is the kit's composite git hook that runs the validator and delegates to skill-bundled hooks (e.g. `context-index`).
+- **Skill-bundled scripts** live inside the owning skill's `scripts/` subdirectory — e.g. `context-index` ships `generate_context.py` and `pre-commit` under `.claude/skills/context-index/scripts/`. Skills reference their bundled scripts via `${CLAUDE_SKILL_DIR}/scripts/...`.
 - **`auto` vs `auto + /`** — `auto` means the skill has `user-invocable: false`; Claude invokes it automatically when its frontmatter matches the context, but users cannot type it. `auto + /` means the skill is also user-invokable: the three workflow skills (`/plan-feature`, `/commit-changes`, `/context-index`). In cross-references, non-invokable skills appear without a leading slash (e.g. `code-quality`); the three workflow skills appear with a slash (e.g. `/plan-feature`).
 
 ## Adding a new skill or agent

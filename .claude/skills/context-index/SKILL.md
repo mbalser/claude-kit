@@ -1,31 +1,15 @@
 ---
 name: context-index
-description: Use when this project has multiple long source documents (architecture notes, glossary, research) you want Claude to reference efficiently across sessions. Configure tools/generate_context.py, install the pre-commit hook that auto-regenerates CONTEXT.md, resolve --check warnings.
+description: Use when this project has multiple long source documents (architecture notes, glossary, research) you want Claude to reference efficiently across sessions. Bundles a generator and a pre-commit hook that auto-regenerate CONTEXT.md.
 when_to_use: When the project has multiple long source documents to compress into a single CONTEXT.md parsing index, or when `/context-index` is invoked.
 user-invocable: true
 ---
 
 # Generated Context Index
 
-## Prerequisites check (do this first)
+This skill is self-contained. The generator and the pre-commit hook ship inside `${CLAUDE_SKILL_DIR}/scripts/` (the variable resolves to the skill's install path — typically `.claude/skills/context-index/` in this kit).
 
-Before doing anything else, verify the tooling is present in the current project:
-
-```bash
-test -f tools/generate_context.py && test -f tools/pre-commit && echo OK || echo MISSING
-```
-
-If the check prints `MISSING` (or fails), do **not** proceed. Tell the user:
-
-> The `tools/generate_context.py` script and the `tools/pre-commit` hook are not in this project. Copy them from the claude-kit repo (`tools/generate_context.py`, `tools/pre-commit`) into this project's `tools/` directory, then re-invoke `/context-index`.
-
-Only continue past this section once the tooling is in place.
-
----
-
-> **This skill describes optional project-level tooling.** It is **not self-contained at user level** — the scripts it references (`tools/generate_context.py`, `tools/pre-commit`) are not bundled with the skill and are not auto-installed by a user-level skill copy. To use this workflow in a project, you must copy the kit's `tools/` directory into that project (or onto your `$PATH`) and configure it per the instructions below. The skill exists at user level only as a reference for how to set the workflow up; it does not provide the tooling itself.
-
-If your project has multiple long source documents (architecture, research notes, glossary) that you want Claude to reference efficiently across sessions, use `tools/generate_context.py` to compress them into a single `CONTEXT.md` parsing index.
+If your project has multiple long source documents (architecture, research notes, glossary) that you want Claude to reference efficiently across sessions, use the bundled generator to compress them into a single `CONTEXT.md` parsing index.
 
 **Never edit the generated `CONTEXT.md` manually — always regenerate via the script.**
 
@@ -33,29 +17,29 @@ If your project has multiple long source documents (architecture, research notes
 
 | File | Role |
 |---|---|
-| `tools/generate_context.py` | Parses your source docs, generates `CONTEXT.md` |
+| `${CLAUDE_SKILL_DIR}/scripts/generate_context.py` | Parses your source docs, generates `CONTEXT.md` |
+| `${CLAUDE_SKILL_DIR}/scripts/pre-commit` | Git hook: regenerates `CONTEXT.md` when source files are staged |
 | `CONTEXT.md` (or wherever you point the output) | Auto-generated — read-only, give to Claude as the first document |
-| `tools/pre-commit` | Git hook: regenerates `CONTEXT.md` when source files are staged |
+
+## Setup
+
+1. Edit `${CLAUDE_SKILL_DIR}/scripts/generate_context.py` to configure your project (search for `CONFIGURE-HERE:`): fill in `SOURCE_FILES`, `key_terms`, `skip_names`, `CROSS_REF_RE`, and the architecture summary block.
+2. Edit `${CLAUDE_SKILL_DIR}/scripts/pre-commit`: replace `SOURCE_FILES=""` with the same paths as step 1 (space-separated).
+3. Install the hook. Two options:
+   - **Context-index only**: `cp .claude/skills/context-index/scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit`
+   - **Kit composite (validator + context-index)** *(recommended for kit users)*: `cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit`
 
 ## Commands
 
 ```bash
-python tools/generate_context.py --source-dir docs               # regenerate CONTEXT.md
-python tools/generate_context.py --source-dir docs --check       # validate only (exit 0=ok, 1=warnings, 2=errors)
-python tools/generate_context.py --source-dir docs --auto-stage  # regenerate + git add CONTEXT.md
+python ${CLAUDE_SKILL_DIR}/scripts/generate_context.py --source-dir docs               # regenerate CONTEXT.md
+python ${CLAUDE_SKILL_DIR}/scripts/generate_context.py --source-dir docs --check       # validate only (exit 0=ok, 1=warnings, 2=errors)
+python ${CLAUDE_SKILL_DIR}/scripts/generate_context.py --source-dir docs --auto-stage  # regenerate + git add CONTEXT.md
 ```
-
-## Pre-commit hook installation
-
-```bash
-cp tools/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
-```
-
-The hook detects staged source files, runs `--check`, regenerates `CONTEXT.md`, and auto-stages it. Blocks commit on errors, warns on warnings.
 
 ## When `--check` reports warnings
 
-| Warning | Fix in `tools/generate_context.py` |
+| Warning | Fix in `generate_context.py` |
 |---|---|
 | New `.md` file not in `SOURCE_FILES` | Add an entry to the `SOURCE_FILES` list |
 | Concept without location | Fix search term in `key_terms` inside `build_concept_index()` |
