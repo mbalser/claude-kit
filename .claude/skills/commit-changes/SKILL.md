@@ -1,0 +1,63 @@
+---
+name: commit-changes
+description: Use when authoring git commit messages. Verbose body required (what was implemented, design decisions, test coverage, Definition of Done result); subject ≤72 characters with a feat/fix/refactor/perf/test/docs prefix; body written for the future reader of `git log`.
+when_to_use: When the user asks to commit, stage files, author a git message, or finalize a unit of work.
+user-invocable: true
+---
+
+# Commit Changes
+
+## Verbose commit messages are mandatory
+
+The commit body must describe *what* was implemented, not just a one-line summary. Include:
+
+- **New files/modules created and their purpose.**
+- **Key design decisions** (e.g. protocols used, fallback behavior, integration points).
+- **What tests cover** (number of tests, coverage result, key scenarios).
+- **Definition of Done checklist results** (tests pass, type checker clean, linter clean, coverage %).
+
+Write the body as if someone reading `git log` months later needs to understand the change without opening the diff.
+
+## Subject line
+
+- Use a prefix: `feat:`, `fix:`, `refactor:`, `perf:`, `test:`, `docs:`.
+- Subject line ≤ 72 characters; details go in the body.
+- Imperative mood — "Add support for X", not "Added support for X".
+
+## Prefix guide
+
+- `feat:` — a wholly new feature.
+- `fix:` — bug fix.
+- `refactor:` — restructuring without behavior change.
+- `perf:` — performance improvement.
+- `test:` — test changes only (no production code change).
+- `docs:` — documentation changes only.
+
+If the change includes both production code and tests for that code, use the production-code prefix (`feat:` / `fix:` / `refactor:` / `perf:`); the tests are part of the change, not a separate commit.
+
+## Body structure
+
+```
+<prefix>: <subject ≤ 72 chars>
+
+<one-paragraph summary of the change and why>
+
+Implementation:
+- <new module/file 1 and purpose>
+- <new module/file 2 and purpose>
+- <key design decision 1>
+
+Tests:
+- <number of new tests>, <coverage result>
+- <key scenarios covered>
+
+Definition of Done:
+- <test command> passed
+- <type checker> clean
+- <linter> clean
+- coverage <percentage>
+```
+
+## When the commit fails a pre-commit hook
+
+If a pre-commit hook fails, the commit did *not* happen. Do not `--amend` (that would modify the previous commit, which may destroy work). Instead: fix the issue, re-stage, and create a **new** commit.

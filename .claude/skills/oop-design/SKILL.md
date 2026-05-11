@@ -1,0 +1,82 @@
+---
+name: oop-design
+description: Use when designing or reviewing classes in object-oriented languages (Python, Java, C#, Kotlin, TypeScript class-based, Ruby, etc.). Class-level rules — composition over inheritance, one class one responsibility, CQRS at method level, dispatch dicts over if/elif chains, structural typing for external services. Universal block-level rules live in /code-quality.
+user-invocable: false
+---
+
+# OOP Design
+
+These rules apply to class-based object-oriented languages. Examples below use Python syntax; the principles map directly to Java, C#, Kotlin, TypeScript-class, and Ruby.
+
+For language-neutral block-level rules (DRY, ≤30-line units, max nesting 2), see `/code-quality`.
+
+## Composition over inheritance
+
+Prefer injecting collaborators over subclassing. Use structural typing (Python `Protocol`, TypeScript structural types) instead of abstract base classes where possible.
+
+## External services behind an interface
+
+Every connection to an external service (databases, embedding models, LLM providers, message queues, file stores) must be accessed through an interface (Python `Protocol`, Java interface, C# interface), never directly. Concrete implementations are injected via constructor parameters. This allows swapping the backing service (e.g. SQLite → PostgreSQL, hash encoder → sentence-transformer) without modifying consumers.
+
+## Compose by passing dependencies as constructor arguments
+
+Build behavior by injecting collaborators, not by extending classes. The constructor names everything the class depends on; tests can supply fakes.
+
+## One class, one responsibility
+
+A class must have exactly one reason to change. If a class accumulates methods from multiple orthogonal concerns, extract each concern into its own collaborator class. The litmus test: *can you describe the class's purpose in a single sentence without "and"?*
+
+## Every method must belong to the class's core topic
+
+If a method serves a different domain than the class's declared responsibility, it is a foreign concern and must be extracted. A class that "also manages" something is a class with two jobs.
+
+## Shared data ≠ shared class
+
+Two method groups that access the same `dict` (or any data structure) but never call each other belong in separate classes that receive the dict as a constructor dependency. Co-location by data is not cohesion.
+
+## Prefer many small classes over few large ones
+
+A 100-line class with 5 focused methods is easier to extend, test, and replace than a 400-line class with 20 methods. New behavior should be addable by creating a new collaborator, not by appending methods to an existing class.
+
+## Read-only property boilerplate is a smell
+
+If a class has more than 3–4 read-only properties just to expose internal state to other classes, the classes are too tightly coupled. Consider whether the consumer should receive the data directly instead.
+
+## CQRS at the method level
+
+Separate methods that read state from methods that write state; a method must do one or the other, never both:
+
+- **Query** — reads and returns data, has no observable side effects, never mutates stored state.
+- **Command** — mutates stored state, always returns `None` (or `void`).
+
+```python
+# correct — query: pure read, returns value
+def error_rate(self, window: int = 100) -> float: ...
+
+# correct — command: mutates, returns None
+def append(self, event: Event) -> None: ...
+
+# wrong — mixed: mutates and returns a value
+def append_and_get_id(self, event: Event) -> int: ...
+```
+
+The accepted exceptions are:
+
+1. Factory/builder methods (`@classmethod`, `@staticmethod`) that construct and return a new object without touching existing stored state.
+2. Tick-level orchestration methods whose return value is a summary of the work performed for the single caller that follows — splitting would force lock-step command+query pairs with no practical benefit. Such methods must begin their docstring with `"""Command + summary.` so the exception is visible at every call site.
+
+## Avoid large if/elif chains — use a dispatch dict
+
+Replace long `if/elif` chains keyed on a value with a dictionary mapping keys to handler callables (`dict[Key, Callable[..., T]]`). Adding a case becomes adding a row, not editing a chain.
+
+```python
+# wrong
+if kind == "a": handle_a(x)
+elif kind == "b": handle_b(x)
+elif kind == "c": handle_c(x)
+# ...
+
+# correct
+HANDLERS: dict[str, Callable[[X], T]] = {"a": handle_a, "b": handle_b, "c": handle_c}
+HANDLERS[kind](x)
+```
