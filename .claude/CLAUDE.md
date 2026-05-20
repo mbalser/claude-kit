@@ -14,6 +14,8 @@ This project organizes Claude's working knowledge as **skills** under `.claude/s
 | `/commit-changes` | auto + `/` | Authoring git commit messages. Verbose body, prefix conventions, ≤72-char subject. |
 | `/context-index` | auto + `/` | Configure the auto-regenerated `CONTEXT.md` for projects with multiple long source docs. Describes project-level tooling; not self-contained at user level. |
 | `macos-environment` | auto | macOS gotchas — wrap long-running processes in `caffeinate -i` to prevent idle-sleep TCP severance. |
+| `validate-external-review` | auto | When the user pastes an external review (from another LLM, a human reviewer, a CI report) and asks to address it. Classify each item VALID / INVALID / ALREADY-FIXED / NEEDS-CLARIFICATION before any code change. |
+| `present-options-then-pick` | auto | Before implementing a fix with ≥2 reasonable approaches with materially different trade-offs. Surface labeled options A/B/C with pros/cons, then stop and wait for the user to pick. |
 
 ## Language bundles
 
