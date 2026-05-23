@@ -9,8 +9,10 @@ This project organizes Claude's working knowledge as **skills** under `.claude/s
 | `verify-claims` | auto | Before stating LLM behavior or hard guarantees; enforces reality-filter labels. |
 | `/plan-feature` | auto + `/` | When planning a new component or laying out a feature. DoD checklist, reviewer dispatch, subagent model selection. |
 | `code-quality` | auto | Universal block-level engineering rules — DRY, ≤30-line units, max nesting 2, single responsibility, secrets via env vars. |
+| `surgical-edits` | auto | Edit-scope discipline for narrow changes. Every changed line traces to the request; no drive-by refactors or style fixes; mention pre-existing dead code rather than deleting it. |
 | `oop-design` | auto | Class-based design rules — composition over inheritance, CQRS, dispatch tables. Pair with class-based language skills. |
 | `test-discipline` | auto | Testing philosophy — happy + error pair, boundary values, 100% coverage, three-tier markers. |
+| `goal-driven-execution` | auto | Workflow discipline for bug fixes and multi-step changes. Reproduce-first (failing test before fix); refactors require suite green before and after; multi-step plans with per-step verify checks. |
 | `/commit-changes` | auto + `/` | Authoring git commit messages. Verbose body, prefix conventions, ≤72-char subject. |
 | `/context-index` | auto + `/` | Configure the auto-regenerated `CONTEXT.md` for projects with multiple long source docs. Describes project-level tooling; not self-contained at user level. |
 | `macos-environment` | auto | macOS gotchas — wrap long-running processes in `caffeinate -i` to prevent idle-sleep TCP severance. |

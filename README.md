@@ -2,7 +2,7 @@
 
 A copy-paste-ready kit of **skills** for Claude Code, designed to be installed once at the user level (`~/.claude/`) and used across every project you work on. Distilled from a real Python project's evolution and extended for multi-language work (Python, Bash, Go, Ansible, Terraform, with room for Rust and others).
 
-The kit organizes Claude's working knowledge as 12 focused skills that load on demand — your sessions pay context tokens only for what's relevant to the current task.
+The kit organizes Claude's working knowledge as 17 focused skills that load on demand — your sessions pay context tokens only for what's relevant to the current task.
 
 ## Quick install (user-level)
 
@@ -27,11 +27,15 @@ That's it — single directory copy, no path editing. Each skill is self-contain
 │       ├── architecture-invariants/SKILL.md   hard rules of your system (template)
 │       ├── plan-feature/SKILL.md              skeleton-first, DoD, reviewer dispatch
 │       ├── code-quality/SKILL.md              universal block-level rules (any language)
+│       ├── surgical-edits/SKILL.md            edit-scope discipline (every line traces to request)
 │       ├── oop-design/SKILL.md                class-based design rules
 │       ├── test-discipline/SKILL.md           testing philosophy (any framework)
+│       ├── goal-driven-execution/SKILL.md     reproduce-first for bugs, per-step verify plans
 │       ├── commit-changes/SKILL.md            commit message format
 │       ├── context-index/SKILL.md             CONTEXT.md generator workflow
 │       ├── macos-environment/SKILL.md         macOS gotchas (caffeinate -i)
+│       ├── validate-external-review/SKILL.md  classify external review items before fixing
+│       ├── present-options-then-pick/SKILL.md surface labeled options A/B/C, wait for pick
 │       ├── python/
 │       │   ├── SKILL.md                       Python bundle (uv, ruff, mypy, pytest)
 │       │   └── python-sast.md                 auto-generated Datadog Python SAST rules

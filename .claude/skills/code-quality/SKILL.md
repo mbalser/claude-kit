@@ -21,7 +21,7 @@ Once duplication is real: do not copy-paste a block and edit it; extract first, 
 
 - Do not write guard clauses, branches, or fallback returns that can never be triggered by any input.
 - If a condition is structurally impossible, do not add a guard for it.
-- Remove dead code when discovered rather than leaving it in place.
+- Remove dead code when discovered rather than leaving it in place — but only within the scope of the change you were asked to make. If you notice unrelated pre-existing dead code while doing a narrow fix or feature, surface it for the user rather than silently deleting it (see `surgical-edits`).
 
 ## Small named units — ≤ 30 non-blank lines
 
